@@ -1,0 +1,12 @@
+{
+    "c0ac1c1ca1df5fc3": {
+        "token": "${TELEGRAM_TOKEN}"
+    },
+    "daa99494cc9a0975": {
+        "user": "${MQTT_USER}",
+        "password": "${MQTT_PAASSWORD}"
+    },
+    "f2cbc47424deeaa2": {
+        "token": "${INFLUX_TOKEN}"
+    }
+}

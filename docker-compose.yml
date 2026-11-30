@@ -21,7 +21,7 @@ services:
       - MQTT_PAASSWORD=${MQTT_PAASSWORD:?error}
     volumes:
       - ./data:/data
-    user: "1000:1000" 
+    user: root
 
 networks:
   SensorBridge:

@@ -1,0 +1,832 @@
+[
+    {
+        "id": "ed8841521eff836e",
+        "type": "tab",
+        "label": "Telegram",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "9077816d47d23540",
+        "type": "tab",
+        "label": "SemX",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "flow_main",
+        "type": "tab",
+        "label": "Hydro1",
+        "disabled": false,
+        "info": "Flow de traitement des topics capteurs/+/temperature, flux, ec"
+    },
+    {
+        "id": "c0ac1c1ca1df5fc3",
+        "type": "telegram bot",
+        "botname": "VanKoEventBot",
+        "usernames": "",
+        "chatids": "",
+        "baseapiurl": "",
+        "testenvironment": false,
+        "updatemode": "polling",
+        "pollinterval": 300,
+        "usesocks": false,
+        "sockshost": "",
+        "socksprotocol": "socks5",
+        "socksport": 6667,
+        "socksusername": "anonymous",
+        "sockspassword": "",
+        "bothost": "",
+        "botpath": "",
+        "localbothost": "0.0.0.0",
+        "localbotport": 8443,
+        "publicbotport": 8443,
+        "privatekey": "",
+        "certificate": "",
+        "useselfsignedcertificate": false,
+        "sslterminated": false,
+        "verboselogging": false
+    },
+    {
+        "id": "daa99494cc9a0975",
+        "type": "mqtt-broker",
+        "name": "Vanko.be",
+        "broker": "${MQTT_URL}",
+        "port": "${MQTT_PORT}",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "f2cbc47424deeaa2",
+        "type": "influxdb",
+        "hostname": "127.0.0.1",
+        "port": 8086,
+        "protocol": "http",
+        "database": "database",
+        "name": "Influxdb.vanko.be",
+        "usetls": false,
+        "tls": "",
+        "influxdbVersion": "2.0",
+        "url": "${INFLUX_URL}",
+        "timeout": 10,
+        "rejectUnauthorized": true
+    },
+    {
+        "id": "e5e65f1227be441a",
+        "type": "inject",
+        "z": "ed8841521eff836e",
+        "name": "Test msg",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "Appli",
+                "v": "Semix",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "Message de test greg ",
+        "payloadType": "str",
+        "x": 240,
+        "y": 180,
+        "wires": [
+            [
+                "7626c94f59cccadc"
+            ]
+        ]
+    },
+    {
+        "id": "bc0942f7499371cf",
+        "type": "function",
+        "z": "ed8841521eff836e",
+        "name": "Build msg",
+        "func": "let message = msg.payload\nlet appli = msg.Appli\nmsg.payload = {};\nmsg.payload.chatId = env.get(\"TELEGRAM_CHATID\")\nmsg.payload.type = 'message';\nmsg.payload.content = '<b><u>' + appli + '</u></b> \\n' + message;\nmsg.payload.options = { parse_mode: \"HTML\" };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 500,
+        "y": 300,
+        "wires": [
+            [
+                "541e6524911703f0"
+            ]
+        ]
+    },
+    {
+        "id": "541e6524911703f0",
+        "type": "telegram sender",
+        "z": "ed8841521eff836e",
+        "name": "VanKoEventBot",
+        "bot": "c0ac1c1ca1df5fc3",
+        "haserroroutput": false,
+        "outputs": 1,
+        "x": 680,
+        "y": 300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "3af6fec8a8bdd13f",
+        "type": "link in",
+        "z": "ed8841521eff836e",
+        "name": "Telegram",
+        "links": [
+            "05c35604342258fe"
+        ],
+        "x": 175,
+        "y": 300,
+        "wires": [
+            [
+                "7626c94f59cccadc"
+            ]
+        ]
+    },
+    {
+        "id": "7626c94f59cccadc",
+        "type": "delay",
+        "z": "ed8841521eff836e",
+        "name": "Queue",
+        "pauseType": "rate",
+        "timeout": "1",
+        "timeoutUnits": "seconds",
+        "rate": "2",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "allowrate": false,
+        "outputs": 1,
+        "x": 330,
+        "y": 300,
+        "wires": [
+            [
+                "bc0942f7499371cf"
+            ]
+        ]
+    },
+    {
+        "id": "6dfba3400a496d85",
+        "type": "mqtt in",
+        "z": "9077816d47d23540",
+        "name": "semix",
+        "topic": "semix/#",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "daa99494cc9a0975",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 170,
+        "y": 240,
+        "wires": [
+            [
+                "be129a160ced6737"
+            ]
+        ]
+    },
+    {
+        "id": "be129a160ced6737",
+        "type": "function",
+        "z": "9077816d47d23540",
+        "name": "Parser topic",
+        "func": "// <metric>\nmsg.metric = msg.topic.slice(msg.topic.indexOf(\"/\") + 1);\n\n// Le payload peut arriver en JSON ou en valeur brute\nif (typeof msg.payload === 'string') {\n    try {\n        msg.payload = JSON.parse(msg.payload);\n    } catch (e) {\n        // valeur brute (ex: \"23.5\"), on la laisse telle quelle\n    }\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 350,
+        "y": 240,
+        "wires": [
+            [
+                "f7a03693225fc099"
+            ]
+        ]
+    },
+    {
+        "id": "f7a03693225fc099",
+        "type": "switch",
+        "z": "9077816d47d23540",
+        "name": "Router métrique",
+        "property": "metric",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "status",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "temperature/Air",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "temperature/Semi",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "moisture/percent",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "light/state",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "pump/state",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 6,
+        "x": 580,
+        "y": 240,
+        "wires": [
+            [],
+            [
+                "1bcc806dd6e9835d"
+            ],
+            [
+                "a6e136104cbec6bf"
+            ],
+            [
+                "bbe5cbde13e2617f"
+            ],
+            [
+                "610683608d025b8a"
+            ],
+            [
+                "a96c40f2f0e2ee3d"
+            ]
+        ]
+    },
+    {
+        "id": "1bcc806dd6e9835d",
+        "type": "function",
+        "z": "9077816d47d23540",
+        "name": "Temp Air",
+        "func": "let datatopayload = { \"time\": new Date().getTime(), \"Air\": msg.payload }\nmsg.payload = datatopayload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 860,
+        "y": 160,
+        "wires": [
+            [
+                "3691d7eedb86ea0f"
+            ]
+        ]
+    },
+    {
+        "id": "3691d7eedb86ea0f",
+        "type": "influxdb out",
+        "z": "9077816d47d23540",
+        "influxdb": "f2cbc47424deeaa2",
+        "name": "Temperature",
+        "measurement": "Temperature",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "database",
+        "precisionV18FluxV20": "ms",
+        "retentionPolicyV18Flux": "",
+        "org": "${INFLUX_ORGA}",
+        "bucket": "Semix",
+        "x": 1050,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "a6e136104cbec6bf",
+        "type": "function",
+        "z": "9077816d47d23540",
+        "name": "Temp Semi",
+        "func": "let datatopayload = { \"time\": new Date().getTime(), \"Semi\": msg.payload }\nmsg.payload = datatopayload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 870,
+        "y": 200,
+        "wires": [
+            [
+                "3691d7eedb86ea0f"
+            ]
+        ]
+    },
+    {
+        "id": "bbe5cbde13e2617f",
+        "type": "function",
+        "z": "9077816d47d23540",
+        "name": "Moisture",
+        "func": "let datatopayload = { \"time\": new Date().getTime(), \"Moisture1\": msg.payload }\nmsg.payload = datatopayload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 860,
+        "y": 240,
+        "wires": [
+            [
+                "8caaef998afde758"
+            ]
+        ]
+    },
+    {
+        "id": "8caaef998afde758",
+        "type": "influxdb out",
+        "z": "9077816d47d23540",
+        "influxdb": "f2cbc47424deeaa2",
+        "name": "Moisture",
+        "measurement": "Moisture",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "database",
+        "precisionV18FluxV20": "ms",
+        "retentionPolicyV18Flux": "",
+        "org": "${INFLUX_ORGA}",
+        "bucket": "Semix",
+        "x": 1040,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "610683608d025b8a",
+        "type": "function",
+        "z": "9077816d47d23540",
+        "name": "State light",
+        "func": "const valeur = String(msg.payload).trim().toUpperCase();\n\nif (valeur === \"ON\") {\n    msg.payload = 1;\n} else if (valeur === \"OFF\") {\n    msg.payload = 0;\n} else {\n    node.warn(\"Valeur inattendue : \" + msg.payload);\n    return null; // on ne propage rien\n}\nlet datatopayload = { \"time\": new Date().getTime(), \"Light\": msg.payload }\nmsg.payload = datatopayload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 860,
+        "y": 280,
+        "wires": [
+            [
+                "3b89dc062eabeef3"
+            ]
+        ]
+    },
+    {
+        "id": "3b89dc062eabeef3",
+        "type": "influxdb out",
+        "z": "9077816d47d23540",
+        "influxdb": "f2cbc47424deeaa2",
+        "name": "State",
+        "measurement": "State",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "database",
+        "precisionV18FluxV20": "ms",
+        "retentionPolicyV18Flux": "",
+        "org": "${INFLUX_ORGA}",
+        "bucket": "Semix",
+        "x": 1030,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "a96c40f2f0e2ee3d",
+        "type": "function",
+        "z": "9077816d47d23540",
+        "name": "State pump",
+        "func": "const valeur = String(msg.payload).trim().toUpperCase();\n\nif (valeur === \"ON\") {\n    msg.payload = 1;\n} else if (valeur === \"OFF\") {\n    msg.payload = 0;\n} else {\n    node.warn(\"Valeur inattendue : \" + msg.payload);\n    return null; // on ne propage rien\n}\nlet datatopayload = { \"time\": new Date().getTime(), \"Pump\": msg.payload }\nmsg.payload = datatopayload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 870,
+        "y": 320,
+        "wires": [
+            [
+                "3b89dc062eabeef3"
+            ]
+        ]
+    },
+    {
+        "id": "parser1",
+        "type": "function",
+        "z": "flow_main",
+        "name": "Parser topic",
+        "func": "// <metric>\nconst parts = msg.topic.split('/');\nmsg.metric = parts[1];\n\n// Le payload peut arriver en JSON ou en valeur brute\nif (typeof msg.payload === 'string') {\n    try {\n        msg.payload = JSON.parse(msg.payload);\n    } catch (e) {\n        // valeur brute (ex: \"23.5\"), on la laisse telle quelle\n    }\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 270,
+        "y": 200,
+        "wires": [
+            [
+                "switch1"
+            ]
+        ]
+    },
+    {
+        "id": "switch1",
+        "type": "switch",
+        "z": "flow_main",
+        "name": "Router métrique",
+        "property": "metric",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "status",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "waterPresent",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "waterTemp",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "waterEc",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "waterLevelPct",
+                "vt": "str"
+            },
+            {
+                "t": "else"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 6,
+        "x": 460,
+        "y": 200,
+        "wires": [
+            [
+                "71f3dc4fdd3f04bb"
+            ],
+            [
+                "1d1bd9cc7a4ae4d1"
+            ],
+            [
+                "c5aae11f6eaa3541"
+            ],
+            [
+                "90654b789750609f"
+            ],
+            [
+                "4e8d142219980ddc"
+            ],
+            [
+                "8eb6413a3c168718"
+            ]
+        ]
+    },
+    {
+        "id": "eca698aded4781c5",
+        "type": "mqtt in",
+        "z": "flow_main",
+        "name": "hydro1",
+        "topic": "hydro1/#",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "daa99494cc9a0975",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 110,
+        "y": 200,
+        "wires": [
+            [
+                "parser1"
+            ]
+        ]
+    },
+    {
+        "id": "b2617740396b592f",
+        "type": "link out",
+        "z": "flow_main",
+        "name": "Telegram",
+        "mode": "link",
+        "links": [
+            "3af6fec8a8bdd13f"
+        ],
+        "x": 1075,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "8eb6413a3c168718",
+        "type": "function",
+        "z": "flow_main",
+        "name": "Telegram msg",
+        "func": "node.warn(`Sous-topic non géré: ${msg.topic}`);\nmsg.payload = \"Topic non géré: \" + msg.topic\nmsg.Appli = \"HydroponX\"\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 80,
+        "wires": [
+            [
+                "c6b5d5db59f34d5b"
+            ]
+        ]
+    },
+    {
+        "id": "71f3dc4fdd3f04bb",
+        "type": "function",
+        "z": "flow_main",
+        "name": "Telegram msg",
+        "func": "msg.Appli = \"HydroponX\"\nmsg.payload = \"Gateway status: \" + msg.payload\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 120,
+        "wires": [
+            [
+                "c6b5d5db59f34d5b"
+            ]
+        ]
+    },
+    {
+        "id": "1d1bd9cc7a4ae4d1",
+        "type": "function",
+        "z": "flow_main",
+        "name": "Telegram msg",
+        "func": "msg.Appli = \"HydroponX\"\nlet value = msg.payload\nnode.status({});\n\n\nif (isNaN(value)) {\n    node.status({fill:\"red\",shape:\"ring\",text:`Valeur flux invalide pour: ${value}`});\n    msg.payload =`Valeur flux invalide pour: ${value}`\n} else if (value == 0) {\n    msg.payload = \"Flux d'eau arreté\"\n} else if (value == 1) {\n    msg.payload = \"Flux d'eau détecté\"\n}else {\n    msg.payload = \"Statut WaterPresent non connu : \" + value\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 160,
+        "wires": [
+            [
+                "c6b5d5db59f34d5b"
+            ]
+        ]
+    },
+    {
+        "id": "c6b5d5db59f34d5b",
+        "type": "rbe",
+        "z": "flow_main",
+        "name": "Filtre",
+        "func": "rbe",
+        "gap": "",
+        "start": "",
+        "inout": "out",
+        "septopics": true,
+        "property": "payload",
+        "topi": "topic",
+        "x": 970,
+        "y": 120,
+        "wires": [
+            [
+                "b2617740396b592f"
+            ]
+        ]
+    },
+    {
+        "id": "c5aae11f6eaa3541",
+        "type": "function",
+        "z": "flow_main",
+        "name": "Moyenne sur 10 min",
+        "func": "let buf = global.get('BufTemperature') || [];\nbuf.push(Number(msg.payload));\n\nif (buf.length < 10) {\n    global.set('BufTemperature', buf);\n    return null;              // rien envoyé au chart\n}\n\nglobal.set('BufTemperature', []);\nconst moyenne = buf.reduce((a, b) => a + b, 0) / buf.length;\nmsg.payload = Math.round(moyenne * 100) / 100;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 740,
+        "y": 200,
+        "wires": [
+            [
+                "57108f008a246b71"
+            ]
+        ]
+    },
+    {
+        "id": "90654b789750609f",
+        "type": "function",
+        "z": "flow_main",
+        "name": "Moyenne sur 10 min",
+        "func": "let buf = global.get('BufEC') || [];\nbuf.push(Number(msg.payload));\n\nif (buf.length < 10) {\n    global.set('BufEC', buf);\n    return null;              // rien envoyé au chart\n}\n\nglobal.set('BufEC', []);\nconst moyenne = buf.reduce((a, b) => a + b, 0) / buf.length;\nmsg.payload = Math.round(moyenne * 100) / 100;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 740,
+        "y": 240,
+        "wires": [
+            [
+                "b77f4199969a3d8b"
+            ]
+        ]
+    },
+    {
+        "id": "4e8d142219980ddc",
+        "type": "function",
+        "z": "flow_main",
+        "name": "Moyenne sur 10 min",
+        "func": "let buf = global.get('BufLevel') || [];\nbuf.push(Number(msg.payload));\n\nif (buf.length < 10) {\n    global.set('BufLevel', buf);\n    return null;              // rien envoyé au chart\n}\n\nglobal.set('BufLevel', []);\nconst moyenne = buf.reduce((a, b) => a + b, 0) / buf.length;\nmsg.payload = Math.round(moyenne * 100) / 100;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 740,
+        "y": 280,
+        "wires": [
+            [
+                "44d9231fe4930efe"
+            ]
+        ]
+    },
+    {
+        "id": "57108f008a246b71",
+        "type": "function",
+        "z": "flow_main",
+        "name": "Temp eau cuve",
+        "func": "let datatopayload = { \"time\": new Date().getTime(), \"EauCuve\": msg.payload }\nmsg.payload = datatopayload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 980,
+        "y": 200,
+        "wires": [
+            [
+                "1d34f5f2be08e90f"
+            ]
+        ]
+    },
+    {
+        "id": "1d34f5f2be08e90f",
+        "type": "influxdb out",
+        "z": "flow_main",
+        "influxdb": "f2cbc47424deeaa2",
+        "name": "Temperature",
+        "measurement": "Temperature",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "database",
+        "precisionV18FluxV20": "ms",
+        "retentionPolicyV18Flux": "",
+        "org": "${INFLUX_ORGA}",
+        "bucket": "HydroponX",
+        "x": 1170,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "b77f4199969a3d8b",
+        "type": "function",
+        "z": "flow_main",
+        "name": "EC eau cuve",
+        "func": "let datatopayload = { \"time\": new Date().getTime(), \"EauCuve\": msg.payload }\nmsg.payload = datatopayload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 970,
+        "y": 240,
+        "wires": [
+            [
+                "88145951a8b771af"
+            ]
+        ]
+    },
+    {
+        "id": "88145951a8b771af",
+        "type": "influxdb out",
+        "z": "flow_main",
+        "influxdb": "f2cbc47424deeaa2",
+        "name": "Ec",
+        "measurement": "EC",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "database",
+        "precisionV18FluxV20": "ms",
+        "retentionPolicyV18Flux": "",
+        "org": "${INFLUX_ORGA}",
+        "bucket": "HydroponX",
+        "x": 1150,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "44d9231fe4930efe",
+        "type": "function",
+        "z": "flow_main",
+        "name": "Level eau cuve",
+        "func": "let datatopayload = { \"time\": new Date().getTime(), \"EauCuve\": msg.payload }\nmsg.payload = datatopayload;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 980,
+        "y": 280,
+        "wires": [
+            [
+                "c08d69dd164e7e83"
+            ]
+        ]
+    },
+    {
+        "id": "c08d69dd164e7e83",
+        "type": "influxdb out",
+        "z": "flow_main",
+        "influxdb": "f2cbc47424deeaa2",
+        "name": "Level",
+        "measurement": "Level",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "database",
+        "precisionV18FluxV20": "ms",
+        "retentionPolicyV18Flux": "",
+        "org": "${INFLUX_ORGA}",
+        "bucket": "HydroponX",
+        "x": 1150,
+        "y": 280,
+        "wires": []
+    }
+]
