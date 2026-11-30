@@ -2,7 +2,6 @@ services:
   node-red:
     image: nodered/node-red:latest
     container_name: SensorBridge
-    user: "0"
     restart: unless-stopped
     networks:
       - SensorBridge
@@ -22,6 +21,7 @@ services:
       - MQTT_PAASSWORD=${MQTT_PAASSWORD:?error}
     volumes:
       - ./data:/data
+    user: "1000:1000" 
 
 networks:
   SensorBridge:
