@@ -22,6 +22,11 @@ services:
     volumes:
       - ./data:/data
     user: root
+    entrypoint: >
+      /bin/bash -c "cd /data &&
+      npm install --omit=dev --no-audit --no-fund &&
+      cd /usr/src/node-red &&
+      exec ./entrypoint.sh"
 
 networks:
   SensorBridge:
