@@ -1,13 +1,12 @@
-*.backup
-**.config.*
-**.sessions.json
-**package.json
-node_modules
+# Ignore tout
+*
 
-# Logs
-logs
-*.log
-npm-debug.log*
+# Autorise la traversée des dossiers
+!*/
+!data/
 
-# dotenv environment variable files
-.env
+# Autorise le fichier ciblé
+!.envTemp
+!data/package.json
+!data/flows.json
+!data/settings.js
