@@ -1,18 +1,29 @@
 services:
   node-red:
-    build:
-      context: ./NodeRed/ConfigurationFiles
-    container_name: node-red
+    image: nodered/node-red:latest
+    container_name: SensorBridge
     user: "0"
     privileged: true
     restart: unless-stopped
+    networks:
+      - SensorBridge
+    ports:
+      - "1882:1880"
     environment:
       - TZ=Europe/Brussels
-    ports:
-      - "1880:1880"
-    devices:
-      - /dev/gpiomem
+      - INFLUX_TOKEN=${INFLUX_TOKEN:?error}
+      - INFLUX_URL=${INFLUX_URL:?error}
+      - INFLUX_ORGA=${INFLUX_ORGA:?error}
+      - INFLUX_BUCKET=${INFLUX_BUCKET:?error}
+      - TELEGRAM_TOKEN=${TELEGRAM_TOKEN:?error}
+      - TELEGRAM_CHATID=${TELEGRAM_CHATID:?error}
+      - MQTT_URL=${MQTT_URL:?error}
+      - MQTT_PORT=${MQTT_PORT:?error}
+      - MQTT_USER=${MQTT_USER:?error}
+      - MQTT_PAASSWORD=${MQTT_PAASSWORD:?error}
     volumes:
-      - ./NodeRed/Data:/data
-    group_add:
-      - dialout
+      - ./data:/data
+
+networks:
+  SensorBridge:
+    driver: bridge
