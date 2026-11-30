@@ -164,9 +164,7 @@
         "type": "link in",
         "z": "ed8841521eff836e",
         "name": "Telegram",
-        "links": [
-            "05c35604342258fe"
-        ],
+        "links": [],
         "x": 175,
         "y": 300,
         "wires": [
@@ -493,6 +491,11 @@
             },
             {
                 "t": "eq",
+                "v": "error",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
                 "v": "waterPresent",
                 "vt": "str"
             },
@@ -517,12 +520,15 @@
         ],
         "checkall": "true",
         "repair": false,
-        "outputs": 6,
+        "outputs": 7,
         "x": 460,
         "y": 200,
         "wires": [
             [
                 "71f3dc4fdd3f04bb"
+            ],
+            [
+                "05b89ad56f1446c4"
             ],
             [
                 "1d1bd9cc7a4ae4d1"
@@ -572,7 +578,7 @@
             "3af6fec8a8bdd13f"
         ],
         "x": 1075,
-        "y": 120,
+        "y": 160,
         "wires": []
     },
     {
@@ -608,7 +614,7 @@
         "finalize": "",
         "libs": [],
         "x": 720,
-        "y": 120,
+        "y": 160,
         "wires": [
             [
                 "c6b5d5db59f34d5b"
@@ -628,7 +634,7 @@
         "finalize": "",
         "libs": [],
         "x": 720,
-        "y": 160,
+        "y": 200,
         "wires": [
             [
                 "c6b5d5db59f34d5b"
@@ -648,7 +654,7 @@
         "property": "payload",
         "topi": "topic",
         "x": 970,
-        "y": 120,
+        "y": 160,
         "wires": [
             [
                 "b2617740396b592f"
@@ -668,7 +674,7 @@
         "finalize": "",
         "libs": [],
         "x": 740,
-        "y": 200,
+        "y": 240,
         "wires": [
             [
                 "57108f008a246b71"
@@ -688,7 +694,7 @@
         "finalize": "",
         "libs": [],
         "x": 740,
-        "y": 240,
+        "y": 280,
         "wires": [
             [
                 "b77f4199969a3d8b"
@@ -708,7 +714,7 @@
         "finalize": "",
         "libs": [],
         "x": 740,
-        "y": 280,
+        "y": 320,
         "wires": [
             [
                 "44d9231fe4930efe"
@@ -728,7 +734,7 @@
         "finalize": "",
         "libs": [],
         "x": 980,
-        "y": 200,
+        "y": 240,
         "wires": [
             [
                 "1d34f5f2be08e90f"
@@ -750,7 +756,7 @@
         "org": "${INFLUX_ORGA}",
         "bucket": "HydroponX",
         "x": 1170,
-        "y": 200,
+        "y": 240,
         "wires": []
     },
     {
@@ -766,7 +772,7 @@
         "finalize": "",
         "libs": [],
         "x": 970,
-        "y": 240,
+        "y": 280,
         "wires": [
             [
                 "88145951a8b771af"
@@ -788,7 +794,7 @@
         "org": "${INFLUX_ORGA}",
         "bucket": "HydroponX",
         "x": 1150,
-        "y": 240,
+        "y": 280,
         "wires": []
     },
     {
@@ -804,7 +810,7 @@
         "finalize": "",
         "libs": [],
         "x": 980,
-        "y": 280,
+        "y": 320,
         "wires": [
             [
                 "c08d69dd164e7e83"
@@ -826,7 +832,27 @@
         "org": "${INFLUX_ORGA}",
         "bucket": "HydroponX",
         "x": 1150,
-        "y": 280,
+        "y": 320,
         "wires": []
+    },
+    {
+        "id": "05b89ad56f1446c4",
+        "type": "function",
+        "z": "flow_main",
+        "name": "Telegram msg",
+        "func": "msg.Appli = \"HydroponX\"\nmsg.payload = \"CAN: \" + msg.payload\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 120,
+        "wires": [
+            [
+                "c6b5d5db59f34d5b"
+            ]
+        ]
     }
 ]
