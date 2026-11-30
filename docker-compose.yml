@@ -3,7 +3,6 @@ services:
     image: nodered/node-red:latest
     container_name: SensorBridge
     user: "0"
-    privileged: true
     restart: unless-stopped
     networks:
       - SensorBridge
