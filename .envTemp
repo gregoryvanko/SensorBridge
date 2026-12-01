@@ -1,9 +1,12 @@
-TELEGRAM_TOKEN=8006xxx
-TELEGRAM_CHATID=8xxx
-INFLUX_TOKEN=VKo5S05Tx6v7mJ-xxx
-INFLUX_URL=https://influxdbxxx
-INFLUX_ORGA=vankoxx
-MQTT_URL=https://mqtt.xxx
+# Modèle de configuration : copier en .env puis remplacer chaque valeur <...>.
+# Ne jamais commiter le fichier .env rempli.
+
+TELEGRAM_TOKEN=<votre_token_bot_telegram>
+TELEGRAM_CHATID=<votre_chat_id_telegram>
+INFLUX_TOKEN=<votre_token_influxdb>
+INFLUX_URL=<https://votre-serveur-influxdb>
+INFLUX_ORGA=<votre_organisation_influxdb>
+MQTT_URL=<https://votre-broker-mqtt>
 MQTT_PORT=443
-MQTT_USER=xxx
-MQTT_PASSWORD=xxx
+MQTT_USER=<votre_utilisateur_mqtt>
+MQTT_PASSWORD=<votre_mot_de_passe_mqtt>
