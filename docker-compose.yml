@@ -18,7 +18,7 @@ services:
       - MQTT_URL=${MQTT_URL:?error}
       - MQTT_PORT=${MQTT_PORT:?error}
       - MQTT_USER=${MQTT_USER:?error}
-      - MQTT_PAASSWORD=${MQTT_PAASSWORD:?error}
+      - MQTT_PASSWORD=${MQTT_PASSWORD:?error}
     volumes:
       - ./data:/data
     user: root

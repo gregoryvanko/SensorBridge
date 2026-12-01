@@ -4,7 +4,7 @@
     },
     "daa99494cc9a0975": {
         "user": "${MQTT_USER}",
-        "password": "${MQTT_PAASSWORD}"
+        "password": "${MQTT_PASSWORD}"
     },
     "f2cbc47424deeaa2": {
         "token": "${INFLUX_TOKEN}"
