@@ -284,7 +284,9 @@
         "x": 580,
         "y": 240,
         "wires": [
-            [],
+            [
+                "5e3a1f0c9b7d2a01"
+            ],
             [
                 "1bcc806dd6e9835d"
             ],
@@ -301,6 +303,59 @@
                 "a96c40f2f0e2ee3d"
             ]
         ]
+    },
+    {
+        "id": "5e3a1f0c9b7d2a01",
+        "type": "function",
+        "z": "9077816d47d23540",
+        "name": "Telegram msg",
+        "func": "msg.Appli = \"Semix\"\nmsg.payload = \"Gateway status: \" + msg.payload\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 860,
+        "y": 100,
+        "wires": [
+            [
+                "5e3a1f0c9b7d2a02"
+            ]
+        ]
+    },
+    {
+        "id": "5e3a1f0c9b7d2a02",
+        "type": "rbe",
+        "z": "9077816d47d23540",
+        "name": "Filtre",
+        "func": "rbe",
+        "gap": "",
+        "start": "",
+        "inout": "out",
+        "septopics": true,
+        "property": "payload",
+        "topi": "topic",
+        "x": 1030,
+        "y": 100,
+        "wires": [
+            [
+                "5e3a1f0c9b7d2a03"
+            ]
+        ]
+    },
+    {
+        "id": "5e3a1f0c9b7d2a03",
+        "type": "link out",
+        "z": "9077816d47d23540",
+        "name": "Telegram",
+        "mode": "link",
+        "links": [
+            "3af6fec8a8bdd13f"
+        ],
+        "x": 1155,
+        "y": 100,
+        "wires": []
     },
     {
         "id": "1bcc806dd6e9835d",
@@ -665,7 +720,7 @@
         "id": "c5aae11f6eaa3541",
         "type": "function",
         "z": "flow_main",
-        "name": "Moyenne sur 10 min",
+        "name": "Moyenne sur 10 messages",
         "func": "let buf = global.get('BufTemperature') || [];\nbuf.push(Number(msg.payload));\n\nif (buf.length < 10) {\n    global.set('BufTemperature', buf);\n    return null;              // rien envoyé au chart\n}\n\nglobal.set('BufTemperature', []);\nconst moyenne = buf.reduce((a, b) => a + b, 0) / buf.length;\nmsg.payload = Math.round(moyenne * 100) / 100;\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
@@ -685,7 +740,7 @@
         "id": "90654b789750609f",
         "type": "function",
         "z": "flow_main",
-        "name": "Moyenne sur 10 min",
+        "name": "Moyenne sur 10 messages",
         "func": "let buf = global.get('BufEC') || [];\nbuf.push(Number(msg.payload));\n\nif (buf.length < 10) {\n    global.set('BufEC', buf);\n    return null;              // rien envoyé au chart\n}\n\nglobal.set('BufEC', []);\nconst moyenne = buf.reduce((a, b) => a + b, 0) / buf.length;\nmsg.payload = Math.round(moyenne * 100) / 100;\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
@@ -705,7 +760,7 @@
         "id": "4e8d142219980ddc",
         "type": "function",
         "z": "flow_main",
-        "name": "Moyenne sur 10 min",
+        "name": "Moyenne sur 10 messages",
         "func": "let buf = global.get('BufLevel') || [];\nbuf.push(Number(msg.payload));\n\nif (buf.length < 10) {\n    global.set('BufLevel', buf);\n    return null;              // rien envoyé au chart\n}\n\nglobal.set('BufLevel', []);\nconst moyenne = buf.reduce((a, b) => a + b, 0) / buf.length;\nmsg.payload = Math.round(moyenne * 100) / 100;\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
