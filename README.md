@@ -14,7 +14,7 @@ capteurs ──MQTT──▶ SensorBridge (Node-RED) ──▶ InfluxDB 2 (bucke
 | Fichier | Rôle |
 |---|---|
 | `docker-compose.yml` | Définit le conteneur `SensorBridge` (image `nodered/node-red:latest`) et passe les variables d'environnement. |
-| `.envTemp` | Modèle du fichier `.env` avec les 10 variables à renseigner. |
+| `.envTemp` | Modèle du fichier `.env` avec les 9 variables à renseigner. |
 | `data/flows.json` | Les flows Node-RED (onglets Hydro1, SemX et Telegram). |
 | `data/flows_cred.json` | Les identifiants des nœuds. Ils ne contiennent que des références `${VARIABLE}` vers l'environnement, aucun secret. |
 | `data/settings.js` | Configuration de Node-RED (fichier de flows, login de l'éditeur, etc.). |
@@ -28,15 +28,15 @@ Abonnement au topic **`hydro1/#`**. Le nom de la métrique est le deuxième segm
 
 | Topic | Traitement | Destination |
 |---|---|---|
-| `hydro1/waterTemp` | Moyenne de 10 valeurs, arrondie à 2 décimales | InfluxDB, measurement `Temperature`, champ `EauCuve` |
-| `hydro1/waterEc` | Moyenne de 10 valeurs | InfluxDB, measurement `EC`, champ `EauCuve` |
-| `hydro1/waterLevelPct` | Moyenne de 10 valeurs | InfluxDB, measurement `Level`, champ `EauCuve` |
+| `hydro1/waterTemp` | Moyenne par paquet de 10 messages, arrondie à 2 décimales | InfluxDB, measurement `Temperature`, champ `EauCuve` |
+| `hydro1/waterEc` | Moyenne par paquet de 10 messages, arrondie à 2 décimales | InfluxDB, measurement `EC`, champ `EauCuve` |
+| `hydro1/waterLevelPct` | Moyenne par paquet de 10 messages, arrondie à 2 décimales | InfluxDB, measurement `Level`, champ `EauCuve` |
 | `hydro1/status` | Message « Gateway status: … » | Telegram |
 | `hydro1/error` | Message « CAN: … » | Telegram |
 | `hydro1/waterPresent` | `0` donne « Flux d'eau arrêté », `1` donne « Flux d'eau détecté » | Telegram |
 | tout autre sous-topic | Message « Topic non géré: … » | Telegram |
 
-Les nœuds de moyenne s'appellent « Moyenne sur 10 min ». Le code fait en réalité la moyenne des **10 derniers messages reçus**. Cela correspond à 10 minutes seulement si le capteur publie une fois par minute *(déduit)*. Les tampons sont gardés dans le contexte global (`BufTemperature`, `BufEC`, `BufLevel`).
+Les nœuds « Moyenne sur 10 messages » accumulent les valeurs reçues dans un tampon. Au 10e message, ils calculent la moyenne, l'envoient à InfluxDB puis vident le tampon. Il s'agit donc d'une moyenne **par paquets de 10 messages**, et non d'une moyenne glissante : une seule valeur est écrite tous les 10 messages. La durée couverte par un paquet dépend de la fréquence de publication du capteur. Les tampons sont gardés dans le contexte global (`BufTemperature`, `BufEC`, `BufLevel`) et ne sont pas persistés : un redémarrage de Node-RED perd un paquet en cours *(déduit : le stockage de contexte par défaut de Node-RED est en mémoire, et `settings.js` n'en configure pas d'autre)*.
 
 Avant l'envoi vers Telegram, un filtre (nœud `rbe`, par topic) bloque un message identique au précédent. Une alerte n'est donc envoyée qu'au changement de valeur. Les messages Telegram portent l'en-tête **HydroponX**.
 
@@ -51,13 +51,13 @@ Abonnement au topic **`semix/#`**. La métrique est tout ce qui suit `semix/`.
 | `semix/moisture/percent` | Valeur brute | measurement `Moisture`, champ `Moisture1` |
 | `semix/light/state` | `ON` donne 1, `OFF` donne 0 | measurement `State`, champ `Light` |
 | `semix/pump/state` | `ON` donne 1, `OFF` donne 0 | measurement `State`, champ `Pump` |
-| `semix/status` | Reconnu, mais relié à aucun nœud : ignoré | aucune |
+| `semix/status` | Message « Gateway status: … », filtré pour bloquer les doublons | Telegram |
 
-Les autres topics `semix/…` sont ignorés sans message. SemX n'envoie rien vers Telegram.
+Comme pour Hydro1, un filtre (nœud `rbe`, par topic) bloque un message de statut identique au précédent. Les messages Telegram portent l'en-tête **Semix**. Les autres topics `semix/…` sont ignorés sans message.
 
 ### Telegram
 
-Point d'entrée commun pour les alertes, atteint par un lien depuis Hydro1. Les messages passent par une file d'attente limitée à **2 messages par seconde**, puis sont mis en forme en HTML (nom de l'application en gras souligné, puis le texte) et envoyés par le bot au chat défini par `TELEGRAM_CHATID`. Un nœud `Test msg` permet d'envoyer un message de test à la main depuis l'éditeur.
+Point d'entrée commun pour les alertes, atteint par un lien depuis Hydro1 et depuis SemX. Les messages passent par une file d'attente limitée à **2 messages par seconde**, puis sont mis en forme en HTML (nom de l'application en gras souligné, puis le texte) et envoyés par le bot au chat défini par `TELEGRAM_CHATID`. Un nœud `Test msg` permet d'envoyer un message de test à la main depuis l'éditeur.
 
 ## Installation
 
@@ -68,7 +68,7 @@ Prérequis : Docker avec Docker Compose, un broker MQTT, une instance InfluxDB 2
    ```bash
    cp .envTemp .env
    ```
-3. Renseigner les 10 variables dans `.env` :
+3. Renseigner les 9 variables dans `.env` :
 
    | Variable | Utilisation |
    |---|---|
@@ -77,13 +77,14 @@ Prérequis : Docker avec Docker Compose, un broker MQTT, une instance InfluxDB 2
    | `INFLUX_TOKEN` | Token d'accès InfluxDB 2 |
    | `INFLUX_URL` | URL du serveur InfluxDB |
    | `INFLUX_ORGA` | Organisation InfluxDB |
-   | `INFLUX_BUCKET` | Exigée par `docker-compose.yml`, mais **pas utilisée par les flows** : les buckets `HydroponX` et `Semix` sont écrits en dur |
    | `MQTT_URL` | Adresse du broker MQTT |
    | `MQTT_PORT` | Port du broker MQTT |
    | `MQTT_USER` | Utilisateur MQTT |
-   | `MQTT_PAASSWORD` | Mot de passe MQTT. Le nom s'écrit bien avec **deux A** : c'est l'orthographe utilisée dans `docker-compose.yml` et dans `flows_cred.json`, il faut la garder telle quelle. |
+   | `MQTT_PASSWORD` | Mot de passe MQTT |
 
    Toutes les variables sont obligatoires : `docker compose` refuse de démarrer si l'une d'elles manque.
+
+   > **Mise à jour d'une installation existante :** la variable `MQTT_PASSWORD` s'appelait auparavant `MQTT_PAASSWORD` (avec deux A). Dans un `.env` existant, il faut la renommer en `MQTT_PASSWORD`, sinon `docker compose` refusera de démarrer. La variable `INFLUX_BUCKET` n'est plus utilisée et peut être supprimée du `.env` : les buckets `HydroponX` et `Semix` sont écrits en dur dans les flows.
 
 4. Démarrer le conteneur :
    ```bash
